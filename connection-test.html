@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mystro Chat connection test</title>
+<style>
+body{font:16px system-ui,sans-serif;max-width:700px;margin:2em auto;padding:0 16px}
+textarea{width:100%;height:80px}
+button{padding:8px 14px;margin:4px 0}
+li{margin:6px 0}
+.pass{color:#137333}.fail{color:#c5221f}
+</style>
+</head>
+<body>
+<h1>Connection test</h1>
+<p>Part 1: one device. The Minecraft server must be running.</p>
+<button id="run">Run tests</button>
+<ul id="results"></ul>
+
+<h2>Part 2: direct transfer between two devices</h2>
+<ol>
+<li>Device A: press <b>Create code</b>, then send the code to device B (email or a shared doc).</li>
+<li>Device B: paste it in the box, press <b>Answer code</b>, and send the new code back.</li>
+<li>Device A: paste the reply over the box, press <b>Finish</b>.</li>
+</ol>
+<button id="offer">Create code</button>
+<button id="answer">Answer code</button>
+<button id="finish">Finish</button>
+<textarea id="code" aria-label="Connection code"></textarea>
+<p id="p2p"></p>
+
+<script>
+const $ = id => document.getElementById(id);
+const config = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+function report(name, ok, detail = '') {
+  const li = document.createElement('li');
+  li.className = ok ? 'pass' : 'fail';
+  li.textContent = `${ok ? 'PASS' : 'FAIL'}: ${name} ${detail}`;
+  $('results').append(li);
+}
+
+function testSocket() {
+  return new Promise(resolve => {
+    const ws = new WebSocket('wss://fracturedrealm.duckdns.org');
+    const done = ok => { clearTimeout(timer); ws.onopen = ws.onerror = null; ws.close(); resolve(ok); };
+    const timer = setTimeout(() => done(false), 8000);
+    ws.onopen = () => done(true);
+    ws.onerror = () => done(false);
+  });
+}
+
+function testStorage() {
+  return new Promise(resolve => {
+    try {
+      const req = indexedDB.open('mystro-test', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('s');
+      req.onerror = () => resolve(false);
+      req.onsuccess = () => {
+        const tx = req.result.transaction('s', 'readwrite');
+        tx.objectStore('s').put('ok', 'k');
+        tx.oncomplete = () => { req.result.close(); resolve(true); };
+        tx.onerror = tx.onabort = () => resolve(false);
+      };
+    } catch { resolve(false); }
+  });
+}
+
+function gathered(pc) {
+  return new Promise(resolve => {
+    if (pc.iceGatheringState === 'complete') return resolve();
+    const timer = setTimeout(resolve, 5000);
+    pc.addEventListener('icegatheringstatechange', () => {
+      if (pc.iceGatheringState === 'complete') { clearTimeout(timer); resolve(); }
+    });
+  });
+}
+
+async function testStun() {
+  try {
+    const pc = new RTCPeerConnection(config);
+    pc.createDataChannel('t');
+    await pc.setLocalDescription(await pc.createOffer());
+    await gathered(pc);
+    const ok = pc.localDescription.sdp.includes('typ srflx');
+    pc.close();
+    return ok;
+  } catch { return false; }
+}
+
+$('run').onclick = async () => {
+  $('run').disabled = true;
+  $('results').textContent = '';
+  report('Secure WebSocket to your server', await testSocket(), '(required)');
+  report('Local history storage', await testStorage(), '(needed to keep history)');
+  report('WebRTC can find a public address', await testStun(), '(optional, faster transfers)');
+  $('run').disabled = false;
+};
+
+let peer;
+const say = text => $('p2p').textContent = text;
+
+function newPeer() {
+  if (peer) peer.close();
+  peer = new RTCPeerConnection(config);
+  peer.onconnectionstatechange = () => {
+    if (peer.connectionState === 'failed') say('FAIL: no direct connection. The app would use a relay.');
+  };
+  return peer;
+}
+
+function wire(channel) {
+  channel.onopen = () => { say('PASS: devices are connected directly.'); channel.send('hello'); };
+  channel.onmessage = () => say('PASS: direct connection works and data arrived.');
+}
+
+async function publish(description) {
+  await peer.setLocalDescription(description);
+  await gathered(peer);
+  $('code').value = btoa(JSON.stringify(peer.localDescription));
+  $('code').select();
+  say('Code ready. Copy all of it and send it to the other device.');
+}
+
+const readCode = () => JSON.parse(atob($('code').value.trim()));
+const guard = fn => async () => {
+  try { await fn(); } catch { say('That did not work. Check the whole code was pasted, or start again.'); }
+};
+
+$('offer').onclick = guard(async () => {
+  newPeer();
+  wire(peer.createDataChannel('test'));
+  await publish(await peer.createOffer());
+});
+
+$('answer').onclick = guard(async () => {
+  const offer = readCode();
+  newPeer();
+  peer.ondatachannel = e => wire(e.channel);
+  await peer.setRemoteDescription(offer);
+  await publish(await peer.createAnswer());
+});
+
+$('finish').onclick = guard(async () => {
+  await peer.setRemoteDescription(readCode());
+  say('Connecting...');
+});
+</script>
+</body>
+</html>
