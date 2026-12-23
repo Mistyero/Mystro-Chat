@@ -1,0 +1,155 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mystro Chat</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Mystro Chat</h1>
+
+    <noscript><p>JavaScript is required.</p></noscript>
+
+    <p id="notice" role="status" hidden></p>
+    <button id="retry" type="button" hidden>Try again</button>
+
+    <!-- Sign in -->
+    <form id="login" hidden>
+      <h2>Sign in</h2>
+
+      <label>Username
+        <input name="username" autocomplete="username"
+          autocapitalize="none" spellcheck="false"
+          maxlength="24" required>
+      </label>
+
+      <label>Password
+        <input name="password" type="password"
+          autocomplete="current-password"
+          maxlength="200" required>
+      </label>
+
+      <button>Sign in</button>
+
+      <p>New here?
+        <button type="button" class="link" data-show="signup">
+          Create an account
+        </button>
+      </p>
+    </form>
+
+    <!-- Create account -->
+    <form id="signup" hidden>
+      <h2>Create account</h2>
+
+      <label>Your name
+        <input name="name" autocomplete="name"
+          maxlength="60" required>
+      </label>
+
+      <label>Email
+        <input name="email" type="email"
+          autocomplete="email" maxlength="120" required>
+      </label>
+
+      <label>Username (3-24 letters, numbers, _ . or -)
+        <input name="username" autocomplete="username"
+          autocapitalize="none" spellcheck="false"
+          minlength="3" maxlength="24"
+          pattern="[A-Za-z0-9_.\-]{3,24}" required>
+      </label>
+
+      <label>Password (6 or more characters)
+        <input name="password" type="password"
+          autocomplete="new-password"
+          minlength="6" maxlength="200" required>
+      </label>
+
+      <label>Repeat password
+        <input name="repeat" type="password"
+          autocomplete="new-password"
+          maxlength="200" required>
+      </label>
+
+      <button>Create account</button>
+
+      <p>Have an account?
+        <button type="button" class="link" data-show="login">
+          Sign in
+        </button>
+      </p>
+    </form>
+
+    <!-- Main application -->
+    <section id="home" hidden>
+
+      <header id="chat-header">
+        <div>
+          <h2>Mystro Chat</h2>
+          <p>Signed in as <strong id="who"></strong></p>
+        </div>
+
+        <button id="logout" type="button">Sign out</button>
+      </header>
+
+      <div id="chat-layout">
+
+        <!-- User sidebar -->
+        <aside id="sidebar">
+          <h3>Messages</h3>
+
+          <div id="user-list" aria-label="Contacts">
+            <p id="users-placeholder">
+              Loading users...
+            </p>
+          </div>
+        </aside>
+
+        <!-- Conversation -->
+        <section id="conversation">
+
+          <header id="conversation-header">
+            <h3 id="conversation-name">
+              Select a conversation
+            </h3>
+            <p id="conversation-status"></p>
+          </header>
+
+          <!-- Messages appear here -->
+          <div id="messages" aria-live="polite"
+            aria-label="Messages">
+            <div id="empty-chat">
+              <h3>Welcome to Mystro Chat</h3>
+              <p>Select someone from your contacts to start chatting.</p>
+            </div>
+          </div>
+
+          <!-- Message composer -->
+          <form id="message-form">
+            <input
+              id="message-input"
+              name="message"
+              type="text"
+              placeholder="Type a message..."
+              maxlength="4000"
+              autocomplete="off"
+              disabled
+              required
+            >
+
+            <button id="send-button" type="submit" disabled>
+              Send
+            </button>
+          </form>
+
+        </section>
+      </div>
+
+    </section>
+  </main>
+</body>
+</html>
