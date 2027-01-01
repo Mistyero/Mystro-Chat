@@ -1,0 +1,392 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mystro Chat</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="extras.css">
+  <link rel="stylesheet" href="websites.css">
+  <link rel="stylesheet" href="social.css">
+  <script src="app.js" defer></script>
+  <script src="extras.js" defer></script>
+  <script src="attachments.js" defer></script>
+  <script src="gifs.js" defer></script>
+  <script src="websites.js" defer></script>
+  <script src="social.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Mystro Chat</h1>
+
+    <!-- Page tabs (shown only when signed in). More pages can be added here later. -->
+    <nav id="page-tabs" aria-label="Pages">
+      <button id="open-admin" type="button" class="page-tab" hidden>Admin Panel</button>
+      <button id="tab-chat" type="button" class="page-tab active" aria-current="page">Chat</button>
+      <button id="open-announcements" type="button" class="page-tab">Announcements</button>
+      <button id="tab-websites" type="button" class="page-tab">Games</button>
+      <a id="tab-bugs" class="page-tab" href="https://github.com/Mistyero/Mystro-Chat/issues"
+        target="_blank" rel="noopener noreferrer">Suggestions/Bugs</a>
+    </nav>
+
+    <noscript><p>JavaScript is required.</p></noscript>
+
+    <p id="notice" role="status" hidden></p>
+    <button id="retry" type="button" hidden>Try again</button>
+
+    <!-- Sign in -->
+    <form id="login" hidden>
+      <h2>Sign in</h2>
+
+      <label>Your name
+        <input name="username" autocomplete="username"
+          spellcheck="false" maxlength="60" required>
+      </label>
+
+      <label>Password
+        <input name="password" type="password"
+          autocomplete="current-password"
+          maxlength="200" required>
+      </label>
+
+      <button>Sign in</button>
+
+      <p>New here?
+        <button type="button" class="link" data-show="signup">
+          Create an account
+        </button>
+      </p>
+    </form>
+
+    <!-- Create account -->
+    <form id="signup" hidden>
+      <h2>Create account</h2>
+
+      <label>Your name
+        <input name="name" autocomplete="name"
+          maxlength="60" required>
+      </label>
+
+      <label>Password (6 or more characters)
+        <input name="password" type="password"
+          autocomplete="new-password"
+          minlength="6" maxlength="200" required>
+      </label>
+
+      <label>Repeat password
+        <input name="repeat" type="password"
+          autocomplete="new-password"
+          maxlength="200" required>
+      </label>
+
+      <button>Create account</button>
+
+      <p>Have an account?
+        <button type="button" class="link" data-show="login">
+          Sign in
+        </button>
+      </p>
+    </form>
+
+    <!-- Main application -->
+    <section id="home" hidden>
+
+      <header id="chat-header">
+        <h2>Mystro Chat</h2>
+        <div id="header-actions">
+
+        <!-- Notification bell -->
+        <div id="bell-menu">
+          <button id="bell-button" type="button"
+            aria-label="Notifications" aria-expanded="false"
+            aria-controls="bell-dropdown">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
+              fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+            </svg>
+            <span id="bell-dot" hidden></span>
+          </button>
+
+          <div id="bell-dropdown" hidden>
+            <h3>Notifications</h3>
+            <div id="bell-list">
+              <p>No notifications yet.</p>
+            </div>
+          </div>
+        </div>
+        <!-- Profile menu -->
+        <div id="profile-menu">
+          <button id="profile-button" type="button"
+            aria-label="Profile menu" aria-expanded="false"
+            aria-controls="profile-dropdown"></button>
+
+          <div id="profile-dropdown" hidden>
+            <p>Signed in as <strong id="who"></strong></p>
+
+            <button id="open-settings" class="menu-item" type="button">Settings</button>
+
+            <button id="open-announce" class="menu-item" type="button" hidden>
+              Send announcement
+            </button>
+
+            <button id="logout" class="menu-item" type="button">Sign out</button>
+          </div>
+        </div>
+        </div>
+      </header>
+
+<!-- Announcements, Admin Privileges and Settings pages -->
+<section id="page" hidden>
+  <div class="page-top">
+    <button id="page-close" class="plain" type="button">Back to chat</button>
+  </div>
+
+  <div id="page-announcements" hidden>
+    <h3>Announcements</h3>
+    <div id="announcement-list"></div>
+  </div>
+
+  <div id="page-admin" hidden>
+    <nav id="admin-tabs">
+      <button type="button" class="menu-item" data-admin-tab="pending">Pending Accounts</button>
+      <button type="button" class="menu-item" data-admin-tab="ban">Ban Accounts</button>
+      <button type="button" class="menu-item" data-admin-tab="admins" id="tab-admins" hidden>Admin Accounts</button>
+    </nav>
+    <div id="admin-body">
+      <div id="admin-pending">
+        <p><button id="refresh-pending" type="button">Refresh</button></p>
+        <div id="pending-list"></div>
+      </div>
+      <div id="admin-people" hidden>
+        <input id="admin-search" type="search" placeholder="Search users" aria-label="Search users">
+        <div id="admin-users"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-settings" hidden>
+    <div id="settings-main">
+      <h3>Profile picture</h3>
+      <label class="file-button">Choose a picture
+        <input id="avatar-file" type="file" accept="image/*">
+      </label>
+
+      <h3>Customize Appearance</h3>
+      <div class="swatches">
+        <button type="button" class="swatch" data-theme-choice="default">Default</button>
+        <button type="button" class="swatch" data-theme-choice="blue">Blue</button>
+        <button type="button" class="swatch" data-theme-choice="green">Green</button>
+        <button type="button" class="swatch" data-theme-choice="purple">Purple</button>
+        <button type="button" class="swatch" data-theme-choice="red">Red</button>
+        <button type="button" class="swatch" data-theme-choice="amber">Amber</button>
+      </div>
+
+      <button id="delete-account" class="danger" type="button">Delete account</button>
+      <p id="owner-note" class="muted" hidden>The owner account cannot be deleted.</p>
+    </div>
+
+    <div id="delete-confirm" hidden>
+      <h3>Delete your account?</h3>
+      <p>This action cannot be undone. Your messages will stay, with your name on them.</p>
+      <button id="delete-cancel" class="plain" type="button">Cancel</button>
+      <button id="delete-yes" class="danger" type="button">Permanently delete my account</button>
+    </div>
+  </div>
+</section>
+
+<!-- Owner announcements -->
+<section id="announce-panel" hidden>
+  <div class="owner-heading">
+    <div>
+      <h3>Send announcement</h3>
+      <p>Every active account sees it under the bell.</p>
+    </div>
+
+    <div class="owner-buttons">
+      <button id="close-announce" type="button">Close</button>
+    </div>
+  </div>
+
+  <form id="announce-form">
+    <textarea id="announce-text" rows="3" maxlength="500"
+      aria-label="Announcement" placeholder="Write an announcement..."></textarea>
+
+    <div id="announce-tools">
+      <button id="announce-emoji" class="composer-button" type="button" aria-label="Add emoji">😊</button>
+      <button id="announce-gif" class="composer-button" type="button">GIF</button>
+      <button id="announce-attach" class="composer-button" type="button" aria-label="Attach files">+</button>
+      <input id="announce-files" type="file" multiple hidden>
+    </div>
+    <div id="announce-emoji-panel" hidden></div>
+    <div id="announce-draft"></div>
+
+    <div class="announce-actions">
+      <span id="announce-count">0 / 500</span>
+      <button id="send-announce">Send</button>
+    </div>
+  </form>
+</section>
+
+      <!-- Websites tab -->
+      <section id="websites-page" hidden>
+        <input id="website-search" type="search" placeholder="Search websites"
+          aria-label="Search websites" autocomplete="off">
+        <div id="website-list"></div>
+
+        <div id="upload-area">
+          <button id="upload-button" class="plain" type="button">Upload your own HTML file/folder</button>
+          <span id="upload-choices" hidden>
+            <button id="upload-file" class="plain" type="button">HTML file</button>
+            <button id="upload-folder" class="plain" type="button">Folder</button>
+          </span>
+          <button id="upload-open" class="plain" type="button" hidden></button>
+          <input id="upload-file-input" type="file" accept=".html,.htm" hidden>
+          <input id="upload-folder-input" type="file" webkitdirectory hidden>
+        </div>
+      </section>
+
+      <div id="chat-layout">
+
+        <!-- User sidebar -->
+        <aside id="sidebar">
+          <h3>Messages</h3>
+
+          <div id="search-row">
+            <input id="contact-search" type="search" placeholder="Search"
+              aria-label="Search contacts" autocomplete="off">
+
+            <button id="new-group" type="button" aria-label="New group chat"
+              title="New group chat" aria-expanded="false" aria-controls="picker">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <line x1="19" y1="8" x2="19" y2="14"/>
+                <line x1="22" y1="11" x2="16" y2="11"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Choose people for a group chat -->
+          <div id="picker" hidden>
+            <input id="picker-search" type="search" placeholder="Search people to add"
+              aria-label="Search people to add" autocomplete="off">
+            <p id="picker-chosen"></p>
+            <div id="picker-list"></div>
+            <div id="picker-buttons">
+              <button id="picker-cancel" type="button">Cancel</button>
+              <button id="picker-open" type="button" disabled>Open chat</button>
+            </div>
+          </div>
+
+          <div id="user-list" aria-label="Contacts">
+            <p id="users-placeholder">
+              Loading users...
+            </p>
+          </div>
+        </aside>
+
+        <!-- Conversation -->
+        <section id="conversation">
+
+          <header id="conversation-header">
+            <h3 id="conversation-name">
+              Select a conversation
+            </h3>
+            <div id="add-box" hidden>
+              <input id="add-search" type="search" placeholder="Search people" aria-label="Search people">
+              <div id="add-list"></div>
+              <div class="add-actions">
+                <button id="add-confirm" class="plain" type="button">Add</button>
+                <button id="add-cancel" class="plain" type="button">Cancel</button>
+              </div>
+            </div>
+            <p id="conversation-status"></p>
+            <div id="edit-box" hidden>
+              <input id="edit-name" type="text" maxlength="20" placeholder="Group name (max 20)" aria-label="Group name" autocomplete="off">
+              <div class="add-actions">
+                <button id="edit-save" class="plain" type="button">Save name</button>
+                <button id="edit-picture" class="plain" type="button">Change picture</button>
+                <button id="edit-close" class="plain" type="button">Close</button>
+              </div>
+              <input id="edit-file" type="file" accept="image/*" hidden>
+            </div>
+            <div id="group-actions">
+              <button id="edit-group" class="plain" type="button" hidden>Edit group</button>
+              <button id="add-person" class="plain" type="button" hidden>Add Person</button>
+              <button id="leave-group" class="danger" type="button" hidden>Leave group</button>
+            </div>
+          </header>
+
+          <!-- Messages appear here -->
+          <div id="messages" aria-live="polite"
+            aria-label="Messages">
+            <div id="empty-chat">
+              <h3>Welcome to Mystro Chat</h3>
+              <p>Select someone from your contacts to start chatting.</p>
+            </div>
+          </div>
+
+          <div id="reply-bar" hidden>
+            <span id="reply-label"></span>
+            <button id="reply-cancel" type="button" aria-label="Cancel reply">✕</button>
+          </div>
+
+          <!-- Message composer -->
+          <form id="message-form">
+            <div id="emoji-panel" hidden></div>
+            <div id="gif-panel" hidden>
+              <input id="gif-search" type="search" placeholder="Search KLIPY"
+                aria-label="Search KLIPY" maxlength="100" autocomplete="off">
+              <p id="gif-credit">Powered by KLIPY</p>
+              <div id="gif-results"></div>
+            </div>
+            <button id="emoji-button" class="composer-button" type="button" aria-label="Add emoji">😊</button>
+            <button id="gif-button" class="composer-button" type="button">GIF</button>
+            <button id="attach-button" class="composer-button" type="button"
+              aria-label="Attach a picture, video or file" title="Attach" disabled>+</button>
+            <input id="attach-input" type="file" multiple hidden>
+            <input
+              id="message-input"
+              name="message"
+              type="text"
+              placeholder="Type a message..."
+              maxlength="4000"
+              autocomplete="off"
+              disabled
+              required
+            >
+
+            <button id="send-button" type="submit" disabled>
+              Send
+            </button>
+          </form>
+
+        </section>
+      </div>
+
+      <!-- Uploads and downloads in progress (visible on every page) -->
+      <div id="transfers"></div>
+
+    </section>
+  </main>
+
+  <!-- Right-click menu for messages -->
+  <div id="message-menu" role="menu" hidden></div>
+
+  <!-- Picture and video viewer -->
+  <div id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-name" hidden>
+    <div class="viewer-top">
+      <div class="viewer-title">
+        <strong id="viewer-name"></strong>
+        <span id="viewer-status"></span>
+      </div>
+      <button id="viewer-download" class="plain" type="button">Download</button>
+      <button id="viewer-close" class="plain" type="button">Close</button>
+    </div>
+    <div id="viewer-body"></div>
+  </div>
+</body>
+</html>

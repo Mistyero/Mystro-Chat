@@ -1,0 +1,128 @@
+/* Mystro Chat: tabs, dates, replies, reactions, right-click menu, previews */
+
+#tab-bugs { margin-left: auto; text-decoration: none; }
+#page-tabs { flex-wrap: wrap; }
+
+/* Messages: reply quote, bubble, reactions, then the time underneath */
+.message { flex-direction: column; flex-shrink: 0; align-items: flex-start; justify-content: flex-start; gap: 3px; }
+.message.sent { align-items: flex-end; justify-content: flex-start; }
+.message > .message-time { margin: 0; padding: 0 4px; color: var(--muted); }
+
+.day-line { align-self: center; flex-shrink: 0; color: var(--muted); font-size: 0.75rem; font-weight: 650; }
+
+.reply-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: min(75%, 520px);
+  padding: 0 4px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  font-size: 0.75rem;
+}
+.reply-line::before {
+  content: "";
+  align-self: flex-end;
+  width: 20px;
+  height: 8px;
+  border-top: 2px solid var(--border);
+  border-left: 2px solid var(--border);
+  border-radius: 6px 0 0 0;
+}
+.reply-line strong { color: var(--text); white-space: nowrap; }
+.reply-line span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.message.flash { background: rgba(105, 124, 245, 0.2); border-radius: 8px; }
+
+#reply-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 20px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  background: var(--surface-light);
+}
+#reply-bar button { color: var(--muted); background: none; border: 0; }
+
+.reactions { display: flex; flex-wrap: wrap; gap: 4px; max-width: min(75%, 520px); }
+.reaction {
+  padding: 2px 8px;
+  color: var(--text);
+  background: var(--surface-light);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+.reaction.mine { background: rgba(88, 101, 242, 0.25); border-color: #5865f2; }
+
+#message-menu {
+  position: fixed;
+  z-index: 60;
+  width: 270px;
+  padding: 6px;
+  background: var(--surface-light);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.menu-emoji { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.menu-emoji.all { justify-content: flex-start; max-height: 150px; overflow-y: auto; }
+.menu-emoji button { padding: 5px; color: var(--text); background: none; border: 0; border-radius: 6px; font-size: 1.2rem; }
+.menu-emoji button:hover { background: var(--surface-hover); }
+
+/* Peer-to-peer only: yellow */
+#messages .message.p2p .message-bubble { background: #6b5710 !important; border-color: #e0b52f !important; }
+.p2p-file { display: flex; flex-direction: column; gap: 4px; }
+.p2p-note { color: #ffd95a; font-size: 0.72rem; }
+
+/* Pictures and videos shown in place */
+.attachment-tile.media { display: block; position: relative; padding: 0; overflow: hidden; }
+.preview { display: block; max-width: min(320px, 100%); max-height: 320px; min-width: 80px; min-height: 60px; }
+.play-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+}
+
+/* Announcements */
+#page .card > :is(.chat-gif, .attachment, .p2p-file) { margin-top: 10px; }
+#announce-panel:not([hidden]) { max-height: 75%; }
+#announce-tools { display: flex; gap: 8px; margin-top: 8px; }
+#announce-emoji-panel { display: flex; flex-wrap: wrap; max-height: 130px; overflow-y: auto; margin-top: 6px; }
+#announce-emoji-panel button { padding: 5px 6px; background: none; border: 0; font-size: 1.3rem; }
+#announce-draft { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+#announce-draft img { height: 50px; vertical-align: middle; }
+#announce-form #gif-panel { position: static; width: 100%; height: 300px; flex-shrink: 0; margin-top: 8px; }
+
+/* Group editing: three header buttons */
+#group-actions button { width: 100px; }
+#conversation-header:has(#group-actions > button:not([hidden])) { padding-right: 345px; }
+#edit-box {
+  position: absolute;
+  z-index: 20;
+  right: 18px;
+  top: calc(100% - 8px);
+  width: 340px;
+  max-width: calc(100% - 24px);
+  padding: 10px;
+  background: var(--surface-light);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+#edit-box input[type="text"] { margin-bottom: 8px; background: var(--surface); }
+
+@media (max-width: 650px) {
+  #conversation-header:has(#group-actions > button:not([hidden])) { padding-right: 15px; }
+  .page-tab { padding: 8px 9px; font-size: 0.8rem; }
+  .preview { max-width: min(220px, 100%); }
+}
